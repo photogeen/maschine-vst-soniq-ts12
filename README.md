@@ -10,6 +10,8 @@ A CreativeCave port of [TS Reborn](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ![Performance](screens/preview-1.png)
 
+**PANEL update 0.1.1** · The green VFD shows parameter names above their values. R2, R3 and R4 have individual buttons. The row of ten LEDs and the six soft keys show which of the 60 sounds is active. Pitch and modulation use separate wheels. Update both the artwork and shared PANEL using the Chrome installer with PANEL enabled or the new ZIP and Setup.html. The audio binary is unchanged.
+
 Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Sound slot. Allow a few seconds for the firmware to boot. Press button 4 for PANEL. Touch BANK or PRESET and turn to browse the original display names. R2, R3 and R4 each contain 60 sounds, numbered 00–59. Fresh U0 and U1 duplicate the first two ROM sets, so the browser omits them.
 
 ![Bank selector](screens/bank-list.png)
