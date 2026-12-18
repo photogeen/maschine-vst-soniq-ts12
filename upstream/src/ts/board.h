@@ -29,6 +29,8 @@ public:
     void clearDram() { std::fill(dram_.begin(), dram_.end(), uint16_t{0}); }  // power off: no battery
 
     // One frame of routing; espSlots = 0 while the ESP is halted.
+    // CreativeCave: switch only from the audio thread, per instance.
+    bool dry = false;
     Audio route(const OttoFrame& f, int espSlots);
 
     // EspBus: word addresses wrap at 64K words; I/O space reads 0 and ignores writes.

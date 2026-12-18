@@ -37,6 +37,8 @@ public:
     int advance(int slots);
     void setSerialIn(int port, int16_t l, int16_t r);  // ports 0..3, latched into SERnL/R
     void serialOut(int port, int16_t& l, int16_t& r) const;
+    // CreativeCave ECO keeps the firmware interface running without audio DSP.
+    void advanceDry(int slots);
     bool halted() const { return halted_; }
 
     // Direct state (tests, trace runner). Addresses 0..255 with SPR semantics.

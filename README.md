@@ -10,7 +10,7 @@ A CreativeCave port of [TS Reborn](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ![Performance](screens/preview-1.png)
 
-**PANEL 0.1.2** · BANK now takes half the previous turn per bank. Hold SHIFT for the previous travel. PRESET sensitivity is unchanged. For existing installations update the shared PANEL once with the Chrome installer or the included Setup.html. The audio binary is unchanged.
+**Version 0.1.3** · Update both the VST3 and PANEL to get the FX page. New instances start in ECO. Projects saved with the previous version open in Original mode to preserve the sound.
 
 Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Sound slot. Allow a few seconds for the firmware to boot. Press button 4 for PANEL. Touch BANK or PRESET and turn to browse the original display names. R2, R3 and R4 each contain 60 sounds, numbered 00–59. Fresh U0 and U1 duplicate the first two ROM sets, so the browser omits them.
 
@@ -20,9 +20,11 @@ Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Soun
 * **PLAY** offers bank, preset, level, random selection, pitch bend, modulation, pressure and damper. Toggle Random back to Off before rolling again.
 * **SHAPE** offers transpose, velocity scaling, both TS patch select switches, low cut, high cut, pan and stereo width. Switch behavior depends on the selected sound. Filters, pan and width are host-side processing.
 
-This first preview focuses on playing factory sounds. It saves the selection and panel parameters. The workstation sequencer, disk loading, user banks and full sound editor are outside this version. Let the firmware finish loading the new effect after a program change. The plugin briefly queues incoming notes during that transition.
+* **FX** lets you select ECO or Original with encoder 1. ECO routes the dry OTTO signals straight to the output, bypassing the ESP effects program. Original runs the TS-12 effects. Switch between notes because changing modes clears the effect tail. Save the project to keep your choice.
 
-**CPU use is high.** Start with one instance in an empty project. An eight-note benchmark of the standalone emulation core on an Atom E3940 reached 1.31× real time. Actual performance varies with patches, voices, other tracks and effects. The engine pauses after quiet tails with no held notes or damper.
+This preview focuses on playing factory sounds. It saves the selection and panel parameters. The workstation sequencer, disk loading, user banks and full sound editor are outside this version. Let the firmware finish loading the new effect after a program change. The plugin briefly queues incoming notes during that transition.
+
+**CPU use** · In a standalone test of the engine on Maschine+ at 48 kHz and 128 samples per block, the first program of each ROM bank used 27–28% of one core in ECO for one note and 32–41% for eight notes. Original used 65–66% and 73–81% respectively. The Maschine project meter also reflects other tracks and effects. Start with one instance.
 
 ## Installation
 
@@ -45,4 +47,4 @@ Restart Maschine+, enable **Custom VSTs → RESCAN**, then **Custom Resources �
 
 Use Rust with the x86_64-unknown-linux-gnu target, Python 3, Bash and Zig 0.14.1. Run `./build.sh` for the Atom E3940 Linux build. With Apple Clang run `./build.sh mac --silent` for the no-ROM test, or provide target/mac/Resources/roms locally and run `./build.sh mac --all --labels`. Rebuild graphics with Pillow, ImageMagick and `python3 graphics.py`. The [shared PANEL scripts](https://github.com/photogeen/creativecave-plugins/tree/main/panel) handle Maschine+ navigation.
 
-Thank you to Anthony C. Bartman (@rommix0) and TS Reborn contributors for the emulator. Upstream core copyright © 2026 Anthony C. Bartman. The unmodified core is in upstream/src at the [recorded revision](upstream/REVISION). CreativeCave added the VST3 host, performance controls, ROM checks, display-name mapping and Maschine+ artwork and integration. Distributed under [AGPL-3.0-or-later](LICENSE), without warranty. Third-party components retain their licences. The product preview uses AI-generated artwork. ROMs and samples are excluded. This independent project is unaffiliated with Ensoniq or Native Instruments.
+Thank you to Anthony C. Bartman (@rommix0) and TS Reborn contributors for the emulator. Upstream core copyright © 2026 Anthony C. Bartman. The core in upstream/src is based on the [recorded revision](upstream/REVISION) with changes to the ESP and board routing for ECO mode. CreativeCave added the VST3 host, performance controls, ROM checks, display-name mapping and Maschine+ artwork and integration. Distributed under [AGPL-3.0-or-later](LICENSE), without warranty. Third-party components retain their licences. The product preview uses AI-generated artwork. ROMs and samples are excluded. This independent project is unaffiliated with Ensoniq or Native Instruments.

@@ -1,4 +1,4 @@
-const N:usize=16;static SPECS:[Spec;N]=[
+const N:usize=17;static SPECS:[Spec;N]=[
 Spec{key:"bank",name:"BANK",lo:0.,hi:2049.,options:&[]},
 Spec{key:"preset",name:"PRESET",lo:0.,hi:99.,options:&[]},
 Spec{key:"master",name:"LEVEL dB",lo:-24.,hi:6.,options:&[]},
@@ -15,5 +15,6 @@ Spec{key:"hp",name:"LOW CUT",lo:0.,hi:100.,options:&[]},
 Spec{key:"lp",name:"HIGH CUT",lo:0.,hi:100.,options:&[]},
 Spec{key:"pan",name:"PAN",lo:-100.,hi:100.,options:&[]},
 Spec{key:"width",name:"WIDTH",lo:0.,hi:150.,options:&[]},
+Spec{key:"effects",name:"FX MODE",lo:0.,hi:1.,options:&["ECO", "Original"]},
 ];
-const DEFAULTS:[f64;N]=[0.0, 0.0, 0.6666666666666666, 0.0, 0.5000305194408838, 0.0, 0.0, 0.0, 0.5, 0.6644295302013423, 0.0, 0.0, 0.0, 0.0, 0.5, 0.6666666666666666];
+const DEFAULTS:[f64;N]=[0.0, 0.0, 0.6666666666666666, 0.0, 0.5000305194408838, 0.0, 0.0, 0.0, 0.5, 0.6644295302013423, 0.0, 0.0, 0.0, 0.0, 0.5, 0.6666666666666666, 0.0];

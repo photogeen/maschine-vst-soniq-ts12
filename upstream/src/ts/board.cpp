@@ -10,6 +10,13 @@ Audio Board::route(const OttoFrame& f, int espSlots) {
     // DECISION T11: OTTO ch0-2 -> ESP SER0, SER2, SER3; ch3 -> aux; ch4/5 dropped; main = ESP SER1.
     static constexpr int kPort[3] = {0, 2, 3};
     for (int i = 0; i < 3; ++i) esp_.setSerialIn(kPort[i], to16(f.ch[i][0]), to16(f.ch[i][1]));
+    if (dry) {
+        if (espSlots > 0) esp_.advanceDry(espSlots);
+        // OTTO's three effects sends feed main directly. Keep AUX separate.
+        return {to16(f.ch[0][0]+f.ch[1][0]+f.ch[2][0]),
+                to16(f.ch[0][1]+f.ch[1][1]+f.ch[2][1]),
+                to16(f.ch[3][0]), to16(f.ch[3][1])};
+    }
     if (espSlots > 0) esp_.advance(espSlots);
     Audio a;
     esp_.serialOut(1, a.mainL, a.mainR);

@@ -10,23 +10,23 @@ extern "C" {
     fn dlsym(handle: *mut c_void, name: *const c_char) -> *mut c_void;
     fn dlerror() -> *const c_char;
 }
-struct Snapshot(std::cell::Cell<[f64; 16]>);
+struct Snapshot(std::cell::Cell<[f64; 17]>, i32);
 impl Class for Snapshot {
     type Interfaces = (IBStream,);
 }
 impl IBStreamTrait for Snapshot {
     unsafe fn read(&self, p: *mut c_void, n: i32, count: *mut i32) -> i32 {
-        if n != 128 {
+        if n != 136 {
             return kResultFalse;
         }
-        std::ptr::copy_nonoverlapping(self.0.get().as_ptr() as *const u8, p.cast(), 128);
+        std::ptr::copy_nonoverlapping(self.0.get().as_ptr() as *const u8, p.cast(), self.1 as usize);
         if !count.is_null() {
-            *count = n;
+            *count = self.1;
         }
-        kResultOk
+        if self.1 == n { kResultOk } else { kResultFalse }
     }
     unsafe fn write(&self, p: *mut c_void, n: i32, count: *mut i32) -> i32 {
-        if n != 128 {
+        if n != 136 {
             return kResultFalse;
         }
         self.0.set(std::ptr::read_unaligned(p.cast()));
@@ -103,7 +103,7 @@ impl IParameterChangesTrait for Changes {
         null_mut()
     }
 }
-thread_local! {static VALUES:std::cell::RefCell<[u64;16]>=const {std::cell::RefCell::new([0;16])};static KEY:std::cell::Cell<usize>=const {std::cell::Cell::new(0)};}
+thread_local! {static VALUES:std::cell::RefCell<[u64;17]>=const {std::cell::RefCell::new([0;17])};static KEY:std::cell::Cell<usize>=const {std::cell::Cell::new(0)};}
 struct Sink;
 impl Class for Sink {
     type Interfaces = (IParamValueQueue,);
@@ -191,8 +191,8 @@ fn main() {
         );
         let ctrl = ComPtr::from_raw(raw as *mut IEditController).unwrap();
         ctrl.initialize(null_mut());
-        assert_eq!(ctrl.getParameterCount(), 16);
-        for i in 0..16 {
+        assert_eq!(ctrl.getParameterCount(), 17);
+        for i in 0..17 {
             let mut p = zeroed();
             assert_eq!(ctrl.getParameterInfo(i, &mut p), 0);
             assert_eq!(p.id, i as u32);
@@ -261,16 +261,24 @@ fn main() {
         println!("{} banks, {} slots verified", total, if silent {0} else {last + 1});
         ctrl.setParamNormalized(0, 0.);
         let stream = |v| {
-            ComWrapper::new(Snapshot(std::cell::Cell::new(v)))
+            ComWrapper::new(Snapshot(std::cell::Cell::new(v), 136))
                 .to_com_ptr::<IBStream>()
                 .unwrap()
         };
-        let initial = stream([0.; 16]);
+        let initial = stream([0.; 17]);
         assert_eq!(comp.getState(initial.as_ptr()), 0);
-        let saved = stream([0.; 16]);
+        let saved = stream([0.; 17]);
+        assert_eq!(ctrl.setComponentState(initial.as_ptr()), 0);
+        assert_eq!(ctrl.getParamNormalized(16), 0.);
+        let old_state = ComWrapper::new(Snapshot(std::cell::Cell::new([0.; 17]), 128))
+            .to_com_ptr::<IBStream>().unwrap();
+        assert_eq!(comp.setState(old_state.as_ptr()), 0);
+        assert_eq!(comp.getState(saved.as_ptr()), 0);
+        assert_eq!(ctrl.setComponentState(saved.as_ptr()), 0);
+        assert_eq!(ctrl.getParamNormalized(16), 1.);
         let old_count = total;
         for bank in 0..old_count {
-            let mut old = [0.; 16];
+            let mut old = [0.; 17];
             old[0] = bank as f64 / (old_count - 1).max(1) as f64;
             old[1] = 1.;
             let state = stream(old);
@@ -282,13 +290,13 @@ fn main() {
                 assert_eq!(ctrl.getParamNormalized(1), 1.);
             }
         }
-        let mut legacy = [0.34; 16];
+        let mut legacy = [0.34; 17];
         legacy[0] = 0.;
         let edited = stream(legacy);
         assert_eq!(comp.setState(edited.as_ptr()), 0);
         assert_eq!(comp.getState(saved.as_ptr()), 0);
         assert_eq!(ctrl.setComponentState(saved.as_ptr()), 0);
-        for id in 0..16 {
+        for id in 0..17 {
             assert_eq!(ctrl.getParamNormalized(id), legacy[id as usize]);
         }
         assert_eq!(comp.setState(initial.as_ptr()), 0);

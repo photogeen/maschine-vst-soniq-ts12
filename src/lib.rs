@@ -120,9 +120,11 @@ unsafe fn read_state(stream: *mut IBStream) -> Option<[f64; N]> {
     let s = ComRef::from_raw(stream)?;
     let mut v = [0f64; N];
     let mut bytes = 0;
-    if s.read(v.as_mut_ptr().cast(), (N * 8) as i32, &mut bytes) != kResultOk
-        || bytes != (N * 8) as i32
-    {
+    let result = s.read(v.as_mut_ptr().cast(), (N * 8) as i32, &mut bytes);
+    if bytes == 128 && (result == kResultOk || result == kResultFalse) {
+        // Old projects only have 16 controls and always used the ESP.
+        v[16] = 1.;
+    } else if result != kResultOk || bytes != (N * 8) as i32 {
         return None;
     }
     v.iter().all(|x| (0.0..=1.0).contains(x)).then_some(v)

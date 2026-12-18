@@ -134,6 +134,13 @@ void ts_set(Voice* s,int id,int x){
  case 13:s->lo=x?1-exp(-6.283185*20000*pow(.01,x*.01)/s->rate):1;break;
  case 14:s->pan=x*.01f;break;
  case 15:s->width=x*.01f;break;
+ case 16:if(s->e){
+  auto& board=s->e->machine().board();
+  if(board.dry!=(x==0)){
+   board.clearDram();
+   board.dry=x==0;
+  }
+ }break;
  }
 }
 void ts_midi(Voice* s,const uint8_t* m){

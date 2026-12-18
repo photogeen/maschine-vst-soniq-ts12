@@ -147,6 +147,17 @@ int Esp::runSample() {
 // DECISION E30: advance(slots) is choice (b): a frame of `slots` instruction periods in which
 // running and halted time interleave. runSample() stays choice (a) and is reused unchanged.
 // DECISION P1: no mid-program cut-off; an over-long program runs to END and uses no idle time.
+void Esp::advanceDry(int slots) {
+    // Execute real transitions so HALT, idle RAM clears and transfers retain
+    // their ordering. Only omit the steady-state audio instruction loop.
+    if (halted_ || haltPin_ || pc_ != 0) {
+        advance(slots);
+        return;
+    }
+    agen_.endOfSample();
+    hostTransfer();
+}
+
 int Esp::advance(int slots) {
     int steps = 0;
     if (!halted_) {

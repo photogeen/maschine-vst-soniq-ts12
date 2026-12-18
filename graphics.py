@@ -63,19 +63,33 @@ def paint():
 def logo(d):
  text(d,16,15,'soniq-TS12',25,'#afe7d4',126,'lm')
  line(d,17,30,138,30,'#719c97',1)
-titles=['PERFORMANCE','SOUND SHAPING']
+titles=['PERFORMANCE','SOUND SHAPING','EFFECTS']
 for pg,title in enumerate(titles):
  preview=Image.new('RGB',(960,237))
  for side in range(2):
   im,d=paint();logo(d)
   text(d,240,19,title,18,cream)
-  for j in range(2):
-   x=427+j*22;disk(d,x,19,5,black);disk(d,x,19,3,'#ff4829' if j==pg else '#512624')
-  lcd(d,12,201,456,24)
-  for i in range(4):
-   x=60+i*120;r=rows[pg*8+side*4+i]
-   text(d,x,56,r[1].upper(),16,cream,100)
-   if i:line(d,x-60,205,x-60,221,'#204442')
+  for j in range(3):
+   x=405+j*22;disk(d,x,19,5,black);disk(d,x,19,3,'#ff4829' if j==pg else '#512624')
+  if pg==2:
+   if side==0:
+    lcd(d,12,201,96,24)
+    text(d,60,56,'FX MODE',16,cream)
+    lcd(d,132,62,332,125)
+    text(d,298,94,'ECO',23,dark)
+    text(d,298,129,'Dry sound',20,dark)
+    text(d,298,157,'Lower CPU use',17,dark)
+   else:
+    lcd(d,16,62,448,125)
+    text(d,240,94,'ORIGINAL',23,dark)
+    text(d,240,129,'TS-12 effects processor',20,dark)
+    text(d,240,157,'Higher CPU use',17,dark)
+  else:
+   lcd(d,12,201,456,24)
+   for i in range(4):
+    x=60+i*120;r=rows[pg*8+side*4+i]
+    text(d,x,56,r[1].upper(),16,cream,100)
+    if i:line(d,x-60,205,x-60,221,'#204442')
   img=im.resize((480,237),Image.Resampling.LANCZOS)
   img.save(D/f'soniqts12p{pg+1}-{"right" if side else "left"}.png')
   if pg==0:
