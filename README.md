@@ -10,6 +10,8 @@ A CreativeCave port of [TS Reborn](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ![Performance](screens/preview-1.png)
 
+**PANEL 0.1.2** · BANK now takes half the previous turn per bank. Hold SHIFT for the previous travel. PRESET sensitivity is unchanged. For existing installations update the shared PANEL once with the Chrome installer or the included Setup.html. The audio binary is unchanged.
+
 Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Sound slot. Allow a few seconds for the firmware to boot. Press button 4 for PANEL. Touch BANK or PRESET and turn to browse the original display names. R2, R3 and R4 each contain 60 sounds, numbered 00–59. Fresh U0 and U1 duplicate the first two ROM sets, so the browser omits them.
 
 ![Bank selector](screens/bank-list.png)
