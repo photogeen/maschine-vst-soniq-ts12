@@ -23,6 +23,9 @@ public:
     // host window: bank 3 words 0-0x1FFFFF, then bank 2's.
     static constexpr uint32_t kSampleRamWords = 0x100000;
     static constexpr uint32_t kExpandedRamWords = 0x400000;
+    WaveMemory() = default;
+    WaveMemory(const WaveMemory&) = delete;  // romWords points into decoded_
+    WaveMemory& operator=(const WaveMemory&) = delete;
     bool load(const RomSet&, std::string& err);  // err names the file: "u45: expected 2097152 bytes, got ..."
     uint16_t read(int bank, uint32_t addr21) override;
     void setSampleRamWords(uint32_t words) { ram_.assign(words, 0); }  // kSampleRamWords or kExpandedRamWords
@@ -32,7 +35,7 @@ public:
     uint16_t sampleRam(uint32_t word) const { return ram_[word]; }
 
 private:
-    std::vector<uint8_t> u41_, u43_, u45_, u46_;
+    std::vector<uint16_t> decoded_[2];
     std::vector<uint16_t> ram_ = std::vector<uint16_t>(kSampleRamWords, 0);
 };
 

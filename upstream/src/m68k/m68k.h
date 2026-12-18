@@ -49,6 +49,12 @@ struct Registers {
 class Cpu {
 public:
     explicit Cpu(Bus& bus);
+    // CreativeCave: optional read-only 1 MiB aligned window in CPU word
+    // order. The board owns the backing store for the life of this CPU.
+    void mapRom(uint32_t base, const uint16_t* words) {
+        romBase_ = base;
+        rom_ = words;
+    }
 
     // Reset exception (UM 6.3.1): SR = 0x2700, SSP <- long at 0, PC <- long at 4, the prefetch
     // queue filled from PC. 40 cycles (UM table 8-14). Clears halted() and stopped(); no
@@ -257,6 +263,8 @@ private:
     uint32_t jumpAddress(uint16_t field);
 
     Bus& bus_;
+    uint32_t romBase_ = 0;
+    const uint16_t* rom_ = nullptr;
     std::vector<Op> table_;  // decodeOp of every opcode word, filled by the constructor
 
     uint32_t d_[8] = {};

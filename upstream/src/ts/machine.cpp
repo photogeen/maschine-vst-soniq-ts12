@@ -53,6 +53,7 @@ std::unique_ptr<Machine> Machine::create(const RomSet& roms, std::string& err, b
     m->duart_.setExternalClock(2, 1'000'000);
     m->duart_.setInputPins(kEmptyDrivePins);
     for (int i = 0; i < kAnalogCount; ++i) m->mux_[kMuxSelect[i]] = kAnalogRest[i];
+    m->cpu_.mapRom(kRomBase, m->os_.data());
     m->powerOn();
     return m;
 }
@@ -268,10 +269,23 @@ uint8_t Machine::read8(uint32_t a) {
 // A word access to a byte device: the low (odd) byte is the device, the high byte reads 0.
 uint16_t Machine::read16(uint32_t a) {
     a &= kMask24;
-    bool mapped;
-    const uint8_t hi = memByte(a, mapped);
-    if (mapped) return static_cast<uint16_t>((hi << 8) | memByte(a + 1, mapped));
+    // CreativeCave: one decode for aligned 68000 word fetches. The memory
+    // windows are word-aligned, so both bytes use the same mapping.
     const Region r = decode(a);
+    if (a & 1) {
+        bool mapped;
+        const uint8_t hi = memByte(a, mapped);
+        if (mapped) return static_cast<uint16_t>((hi << 8) | memByte(a + 1, mapped));
+    } else if (r == Region::Rom) {
+        return os_[(a & (kRomBytes - 1)) >> 1];
+    } else if (r == Region::Ram) {
+        const uint32_t i = ramIndex(a);
+        if (i == kNoRam) return 0;
+        if (overlay_ && i < 8) return os_[i >> 1];
+        return static_cast<uint16_t>((ram_[i] << 8) | ram_[i+1]);
+    } else if (r == Region::Host) {
+        return hostWord(a);
+    }
     const uint16_t v = ioRead(r, a | 1);
     trace(a, v, 2, false, deviceOf(r));
     updateLines();
@@ -320,7 +334,9 @@ void Machine::write16(uint32_t a, uint16_t v) {
 // rational X1 accumulator, the ESP idle steps while halted, and the lines. Slot i of an n-slot frame.
 void Machine::slot(int i, int n) {
     // DECISION T33: the ESP runs the frame's sample at its end; until then the host sees its PC move with the slots.
-    board_.esp().setElapsed(n > 0 ? kEspSlotsPerFrame * std::min(i, n) / n : 0);
+    // Give the common 32-slot frame a constant divisor.
+    const int elapsed = kEspSlotsPerFrame * std::min(i, n);
+    board_.esp().setElapsed(n == 32 ? elapsed / 32 : n > 0 ? elapsed / n : 0);
     if (carry_ >= kSlotClocks) {
         carry_ -= kSlotClocks;
     } else {

@@ -10,7 +10,7 @@ A CreativeCave port of [TS Reborn](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ![Performance](screens/preview-1.png)
 
-**Version 0.1.3** · Update both the VST3 and PANEL to get the FX page. New instances start in ECO. Projects saved with the previous version open in Original mode to preserve the sound.
+**Version 0.1.4** · Faster CPU and wave ROM access, idle serial channels and silent AUX processing. The decoded wave tables use about 2 MiB of extra RAM per instance. Update PANEL if upgrading from before 0.1.3. New instances start in ECO. Projects saved before 0.1.3 open in Original mode to preserve the sound.
 
 **FX button visible but stuck on SHAPE?** Maschine+ can keep the original two-page mapping inside a saved project. Load soniq-TS12 from the instrument list in a separate empty Sound slot. Open PANEL → FX and turn encoder 1 to choose ECO or Original. Match the old bank, preset and settings before moving any patterns. Keep the original project until you have checked the new sound.
 
@@ -26,7 +26,7 @@ Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Soun
 
 This preview focuses on playing factory sounds. It saves the selection and panel parameters. The workstation sequencer, disk loading, user banks and full sound editor are outside this version. Let the firmware finish loading the new effect after a program change. The plugin briefly queues incoming notes during that transition.
 
-**CPU use** · In a standalone test of the engine on Maschine+ at 48 kHz and 128 samples per block, the first program of each ROM bank used 27–28% of one core in ECO for one note and 32–41% for eight notes. Original used 65–66% and 73–81% respectively. The Maschine project meter also reflects other tracks and effects. Start with one instance.
+**CPU use** · In standalone engine tests on Maschine+ at 48 kHz with 128 samples per block, ECO used 16–18% of one core for one note and 20–28% for eight notes. Version 0.1.3 used 26–28% and 32–41% in the same tests. These ranges cover the first program in each ROM bank. The Maschine project meter also reflects other tracks and effects. Original mode still uses considerably more CPU.
 
 ## Installation
 
@@ -49,4 +49,4 @@ Restart Maschine+, enable **Custom VSTs → RESCAN**, then **Custom Resources �
 
 Use Rust with the x86_64-unknown-linux-gnu target, Python 3, Bash and Zig 0.14.1. Run `./build.sh` for the Atom E3940 Linux build. With Apple Clang run `./build.sh mac --silent` for the no-ROM test, or provide target/mac/Resources/roms locally and run `./build.sh mac --all --labels`. Rebuild graphics with Pillow, ImageMagick and `python3 graphics.py`. The [shared PANEL scripts](https://github.com/photogeen/creativecave-plugins/tree/main/panel) handle Maschine+ navigation.
 
-Thank you to Anthony C. Bartman (@rommix0) and TS Reborn contributors for the emulator. Upstream core copyright © 2026 Anthony C. Bartman. The core in upstream/src is based on the [recorded revision](upstream/REVISION) with changes to the ESP and board routing for ECO mode. CreativeCave added the VST3 host, performance controls, ROM checks, display-name mapping and Maschine+ artwork and integration. Distributed under [AGPL-3.0-or-later](LICENSE), without warranty. Third-party components retain their licences. The product preview uses AI-generated artwork. ROMs and samples are excluded. This independent project is unaffiliated with Ensoniq or Native Instruments.
+Thank you to Anthony C. Bartman (@rommix0) and TS Reborn contributors for the emulator. Upstream core copyright © 2026 Anthony C. Bartman. The core in upstream/src is based on the [recorded revision](upstream/REVISION) with changes to the ESP and board routing for ECO mode, plus optimizations in the CPU, memory, OTTO, DUART and resampler. CreativeCave added the VST3 host, performance controls, ROM checks, display-name mapping and Maschine+ artwork and integration. Distributed under [AGPL-3.0-or-later](LICENSE), without warranty. Third-party components retain their licences. The product preview uses AI-generated artwork. ROMs and samples are excluded. This independent project is unaffiliated with Ensoniq or Native Instruments.

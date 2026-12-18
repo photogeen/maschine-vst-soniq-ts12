@@ -250,8 +250,10 @@ void Duart::advanceCounter(uint32_t n) {
 
 void Duart::advance(uint32_t x1Clocks) {
     for (int ch = 0; ch < 2; ++ch) {
-        advanceTx(ch, x1Clocks);
-        advanceRx(ch, x1Clocks);
+        // CreativeCave: skip baud-rate calculations on idle shifters.
+        const auto& c = ch_[ch];
+        if (c.tx.busy) advanceTx(ch, x1Clocks);
+        if (c.rx.busy || !c.pending.empty()) advanceRx(ch, x1Clocks);
     }
     advanceCounter(x1Clocks);
 }

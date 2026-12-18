@@ -69,6 +69,8 @@ Resampler::Resampler(double inRate, double outRate)
 void Resampler::process(const int16_t* in, size_t inFrames, std::vector<float>& out) {
     constexpr size_t nch = kChannels;
     for (size_t i = 0; i < inFrames * nch; ++i) buf_.push_back(static_cast<float>(in[i]) / 32768.0f);
+    for (size_t i = 0; i < inFrames; ++i)
+        if (in[i*nch+2] || in[i*nch+3]) auxEnd_ = inCount_ + i + 1;
     inCount_ += inFrames;
 
     const size_t taps = static_cast<size_t>(taps_);
@@ -90,7 +92,16 @@ void Resampler::process(const int16_t* in, size_t inFrames, std::vector<float>& 
         // Channels inside, taps outside: the four channels' sums are independent, so the compiler runs them side by
         // side, and each adds its taps in the same order as before.
         double a0[nch] = {}, a1[nch] = {};
-        for (size_t j = 0; j < taps; ++j) {
+        // Only omit the AUX convolutions when the entire history is silent.
+        if (first >= 0 && static_cast<uint64_t>(first) >= auxEnd_) {
+            for (size_t j = 0; j < taps; ++j) {
+                for (size_t ch = 0; ch < 2; ++ch) {
+                    const double s = x[j*nch+ch];
+                    a0[ch] += s * c0[j];
+                    a1[ch] += s * c1[j];
+                }
+            }
+        } else for (size_t j = 0; j < taps; ++j) {
             const double k0 = static_cast<double>(c0[j]), k1 = static_cast<double>(c1[j]);
             for (size_t ch = 0; ch < nch; ++ch) {
                 const double s = static_cast<double>(x[j * nch + ch]);

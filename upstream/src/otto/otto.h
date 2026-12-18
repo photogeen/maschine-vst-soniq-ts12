@@ -8,6 +8,8 @@ namespace ens {
 // Sound memory as the chip sees it: four banks of 2M 16-bit words. The board implements it.
 struct OttoMemory {
     virtual ~OttoMemory() = default;
+    // Optional contiguous ROM banks, each with a duplicate word for wrap.
+    const uint16_t* romWords[4]{};
     virtual uint16_t read(int bank, uint32_t addr21) = 0;  // bank 0-3, 21-bit word address
 };
 

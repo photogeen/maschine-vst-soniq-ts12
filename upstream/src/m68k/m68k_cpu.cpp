@@ -45,7 +45,9 @@ uint8_t Cpu::read8(uint32_t addr) {
 uint16_t Cpu::read16(uint32_t addr, bool program) {
     if ((addr & 1) != 0) addressFault(addr, true, program);
     cycles_ += 4;
-    return bus_.read16(addr & kAddrMask);
+    const uint32_t a = addr & kAddrMask;
+    if (rom_ && a - romBase_ < 0x100000u) return rom_[(a - romBase_) >> 1];
+    return bus_.read16(a);
 }
 
 uint32_t Cpu::read32(uint32_t addr, bool program) {

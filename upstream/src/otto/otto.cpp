@@ -37,11 +37,13 @@ int32_t otto_interp(int16_t s1, int16_t s2, uint32_t f9) {
 // 0.5 + K/131072, (k12 + 4096) / 8192: the datasheet's 0.5 floor, below 1 over the whole K range
 // (the TS firmware sets K2 up to 0xFF00 on HP poles).
 int32_t otto_lp(int32_t x, int32_t y1, uint16_t k12) {
-    return sat(int64_t(y1) + ((int64_t(k12) * (x - y1)) >> 12), 18);
+    // CreativeCave: both inputs are signed 18-bit. With K in 0..4095
+    // the product fits 31 signed bits and the result lies between x and y1.
+    return y1 + ((int32_t(k12) * (x - y1)) >> 12);
 }
 
 int32_t otto_hp(int32_t x, int32_t x1, int32_t y1, uint16_t k12) {
-    return sat(int64_t(x) - x1 + (((int64_t(k12) + 4096) * y1) >> 13), 18);
+    return sat(x - x1 + (((int32_t(k12) + 4096) * y1) >> 13), 18);
 }
 
 // DECISION OT12: multiply by 1MMMMMMMM, keep the 20 MSBs (>> 5), shift right by 15 - exponent;
@@ -106,8 +108,13 @@ void Otto::stepVoice() {
     // fetched with the accumulator before this slot's update; bank = BS1:BS0.
     const int bank = static_cast<int>(v.cr >> 14);
     const uint32_t a = v.accum >> 11;
-    s1_ = mem_.read(bank, a);
-    s2_ = mem_.read(bank, (a + 1) & 0x1FFFFF);
+    if (const auto* data = mem_.romWords[bank]) {
+        s1_ = data[a];
+        s2_ = data[a + 1];
+    } else {
+        s1_ = mem_.read(bank, a);
+        s2_ = mem_.read(bank, (a + 1) & 0x1FFFFF);
+    }
     const int32_t x16 = filterVoice(v);
     // DECISION OT7: a stopped voice still fetches and filters but adds nothing, and its envelope
     // and address are frozen (KS-32 O7 behaviour; the datasheet only says its volume is 0).

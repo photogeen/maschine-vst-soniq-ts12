@@ -28,6 +28,7 @@ private:
     std::vector<float> table_;   // (kPhases + 1) phases x taps_
     std::vector<float> buf_;     // interleaved input history, first frame has absolute index base_
     int64_t base_;
+    uint64_t auxEnd_ = 0;  // one past the last nonzero AUX input
     uint64_t inCount_ = 0;       // input frames received
     uint64_t outCount_ = 0;      // output frames produced
 };

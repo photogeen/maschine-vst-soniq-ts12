@@ -376,6 +376,7 @@ fn main() {
                 .to_com_ptr::<IParameterChanges>()
                 .unwrap();
                 let mut peak = [0f32; 2];
+                let mut digest = 0xcbf29ce484222325u64;
                 let mut capture = Vec::new();
                 let length = (rate / 128. * (if count>5 {0.72} else {1.8})) as i32;
                 for i in 0..length {
@@ -391,6 +392,7 @@ fn main() {
                     for (ch, buf) in [&l, &r].iter().enumerate() {
                         for x in &buf[..128] {
                             assert!(x.is_finite());
+                            digest = (digest ^ x.to_bits() as u64).wrapping_mul(0x100000001b3);
                             if i >= length / 5 {
                                 peak[ch] = peak[ch].max(x.abs());
                             }
@@ -407,7 +409,7 @@ fn main() {
                     .map(|w| ((w[1] - w[0]) as f64).powi(2))
                     .sum::<f64>();
                 println!(
-                    "{} Hz program {} peak {:?} slope {:.5}",
+                    "{} Hz program {} peak {:?} slope {:.5} hash {digest:016x}",
                     rate,
                     patch,
                     peak,
