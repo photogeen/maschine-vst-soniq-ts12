@@ -12,6 +12,8 @@ A CreativeCave port of [TS Reborn](https://github.com/rommix0/ensoniq-ts-reborn)
 
 **Version 0.1.3** · Update both the VST3 and PANEL to get the FX page. New instances start in ECO. Projects saved with the previous version open in Original mode to preserve the sound.
 
+**FX button visible but stuck on SHAPE?** Maschine+ can keep the original two-page mapping inside a saved project. Load soniq-TS12 from the instrument list in a separate empty Sound slot. Open PANEL → FX and turn encoder 1 to choose ECO or Original. Match the old bank, preset and settings before moving any patterns. Keep the original project until you have checked the new sound.
+
 Select **Instrument → VST3 → CreativeCave → soniq-TS12** in the first Sound slot. Allow a few seconds for the firmware to boot. Press button 4 for PANEL. Touch BANK or PRESET and turn to browse the original display names. R2, R3 and R4 each contain 60 sounds, numbered 00–59. Fresh U0 and U1 duplicate the first two ROM sets, so the browser omits them.
 
 ![Bank selector](screens/bank-list.png)
